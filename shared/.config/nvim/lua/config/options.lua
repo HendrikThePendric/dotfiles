@@ -42,6 +42,26 @@ end
 vim.opt.sessionoptions = "blank,buffers,curdir,folds,help,tabpages,winsize,winpos,terminal,localoptions"
 
 -- ============================================================================
+-- Diff
+-- ============================================================================
+-- Delta-like hunk alignment and changed-line emphasis.
+local diffopt = {
+  "internal",
+  "filler",
+  "closeoff",
+  "algorithm:histogram",
+  "indent-heuristic",
+  "linematch:60",
+}
+vim.opt.diffopt = diffopt
+
+-- `inline:word` requires Neovim 0.12+, so test for support instead of a version.
+pcall(vim.api.nvim_set_option_value, "diffopt", vim.o.diffopt .. ",inline:word", {})
+
+-- Keep side-by-side diff windows horizontally aligned too.
+vim.opt.scrollopt:append("hor")
+
+-- ============================================================================
 -- Host-specific options
 -- ============================================================================
 -- Source host-specific options if present
