@@ -5,8 +5,11 @@
 
 local M = {}
 
+-- Keyed on AIS_AGENT, which the ai-sandbox image sets, rather than on IS_SANDBOX:
+-- sbx no longer exports IS_SANDBOX (seen on v0.54), which silently turned off every
+-- sandbox branch in this config — clipboard included.
 function M.is_sandbox()
-  return vim.env.IS_SANDBOX ~= nil
+  return vim.env.AIS_AGENT ~= nil
 end
 
 function M.name()

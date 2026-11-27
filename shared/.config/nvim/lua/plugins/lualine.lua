@@ -20,7 +20,7 @@ return {
       {
         "branch",
         cond = function()
-          return vim.env.IS_SANDBOX ~= nil
+          return require("util.agent").is_sandbox()
         end,
         separator = { right = "" },
       },
