@@ -1,5 +1,41 @@
 return {
   "folke/snacks.nvim",
+  init = function()
+    require("util.review").setup()
+  end,
+  keys = {
+    {
+      "<leader>gR",
+      function()
+        local git = require("util.git")
+        local review = require("util.review")
+        local cwd = git.repo_root(0)
+        if not cwd then
+          vim.notify("Review base: not in a git repository", vim.log.levels.ERROR)
+          return
+        end
+        git.fetch_origin(cwd, function()
+          git.pick_remote("Review base:", { cwd = cwd, clear = review.status() ~= "" }, function(choice)
+            if choice == "Clear review base" then
+              review.clear()
+            else
+              review.set(choice, cwd)
+            end
+          end)
+        end)
+      end,
+      desc = "Review Base",
+    },
+    {
+      "<leader>gd",
+      function()
+        local base = require("util.review").base()
+        local opts = base and { base = base } or {}
+        require("snacks").picker.git_diff(opts)
+      end,
+      desc = "Git Diff (hunks)",
+    },
+  },
   opts = {
     indent = {
       animate = {

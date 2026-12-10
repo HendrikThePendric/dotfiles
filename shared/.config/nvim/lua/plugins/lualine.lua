@@ -30,11 +30,23 @@ return {
         separator = { right = "" },
       },
     }
+    local function review_base()
+      local ok, review = pcall(require, "util.review")
+      return ok and review.status() or ""
+    end
+
     -- Clock in lualine z is not needed so we move y to z and x to y
     opts.sections.lualine_z = opts.sections.lualine_y
     opts.sections.lualine_y = opts.sections.lualine_x
-    -- And clear x because that is now showing in y already
-    opts.sections.lualine_x = { "" }
+    opts.sections.lualine_x = {
+      {
+        review_base,
+        cond = function()
+          return review_base() ~= ""
+        end,
+        color = { fg = "#fab387" },
+      },
+    }
     return opts
   end,
 }
