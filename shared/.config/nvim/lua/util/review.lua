@@ -110,15 +110,30 @@ function M.clear()
   vim.notify("Review base cleared", vim.log.levels.INFO)
 end
 
+-- Whether the review base applies where the user is now: the current file's repo, or — when
+-- the current buffer is not a file (dashboard, explorer, empty buffer) — the cwd's. Without the
+-- cwd fallback, <leader>gd from the dashboard got no base and listed only uncommitted changes.
+local function active_here()
+  if not state then
+    return false
+  end
+  local bufnr = vim.api.nvim_get_current_buf()
+  if vim.api.nvim_buf_get_name(bufnr) ~= "" and vim.bo[bufnr].buftype == "" then
+    return in_root(bufnr)
+  end
+  local cwd = vim.fn.getcwd()
+  return cwd == state.root or cwd:sub(1, #state.root + 1) == state.root .. "/"
+end
+
 function M.base()
-  if state and in_root(vim.api.nvim_get_current_buf()) then
+  if active_here() then
     return state.base
   end
   return nil
 end
 
 function M.status()
-  if state and in_root(vim.api.nvim_get_current_buf()) then
+  if active_here() then
     return "review:" .. state.ref
   end
   return ""
