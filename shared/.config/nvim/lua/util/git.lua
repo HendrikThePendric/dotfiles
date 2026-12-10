@@ -128,13 +128,17 @@ function M.fetch_origin(cwd, cb)
       return
     end
     done = true
-    if not ok then
-      vim.notify(
-        "git fetch origin failed: " .. (err or "unknown error") .. "; using cached refs",
-        vim.log.levels.WARN
-      )
-    end
-    cb(ok)
+    -- vim.system's exit callback runs in a fast event context, where vim.fn.* and
+    -- vim.ui.select are not allowed (E5560). Hand the result back to the main loop.
+    vim.schedule(function()
+      if not ok then
+        vim.notify(
+          "git fetch origin failed: " .. (err or "unknown error") .. "; using cached refs",
+          vim.log.levels.WARN
+        )
+      end
+      cb(ok)
+    end)
   end
 
   local ok, proc = pcall(vim.system, cmd(cwd, { "fetch", "--quiet", "--prune", "origin" }), {
