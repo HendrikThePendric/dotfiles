@@ -35,6 +35,16 @@ return {
       end,
       desc = "Git Diff (hunks)",
     },
+    {
+      -- Overrides LazyVim's "Git Diff (origin)": the same grouped view, one entry per file,
+      -- but against the review base when one is set. <leader>gd walks the same diff by hunk.
+      "<leader>gD",
+      function()
+        local base = require("util.review").base()
+        require("snacks").picker.git_diff({ base = base or "origin", group = true })
+      end,
+      desc = "Git Diff (files)",
+    },
   },
   opts = {
     indent = {
